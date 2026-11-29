@@ -1,0 +1,332 @@
+erDiagram
+    %% ========================================================================
+    %% ĐỒ ÁN TỐT NGHIỆP: QUẢN LÝ CHUỖI F&B KẾT HỢP GIAO HÀNG & AI GỢI Ý MÓN
+    %% Sơ đồ Thực thể - Mối quan hệ (ERD) - Đầy đủ 26 Bảng
+    %% ========================================================================
+
+    Roles ||--o{ Users : "RoleId"
+    Users ||--o{ Branches : "ManagerUserId"
+    Users ||--o{ Employees : "UserId"
+    Branches ||--o{ Employees : "BranchId"
+    Users ||--o{ CustomerAddresses : "UserId"
+    Users ||--|| CustomerPreferences : "UserId"
+
+    Categories ||--o{ MenuItems : "CategoryId"
+    MenuItems ||--o{ MenuItemTags : "ItemId"
+    Tags ||--o{ MenuItemTags : "TagId"
+    Branches ||--o{ BranchMenuItems : "BranchId"
+    MenuItems ||--o{ BranchMenuItems : "ItemId"
+
+    MenuItems ||--o{ MenuItemIngredients : "ItemId"
+    Ingredients ||--o{ MenuItemIngredients : "IngredientId"
+    Branches ||--o{ BranchInventory : "BranchId"
+    Ingredients ||--o{ BranchInventory : "IngredientId"
+    Branches ||--o{ InventoryTransactions : "BranchId"
+    Ingredients ||--o{ InventoryTransactions : "IngredientId"
+    Users ||--o{ InventoryTransactions : "CreatedBy"
+    Orders ||--o{ InventoryTransactions : "OrderId"
+
+    Users ||--|| Carts : "UserId"
+    Branches ||--o{ Carts : "BranchId"
+    Carts ||--o{ CartItems : "CartId"
+    MenuItems ||--o{ CartItems : "ItemId"
+
+    Users ||--o{ Orders : "CustomerId"
+    Branches ||--o{ Orders : "BranchId"
+    Users ||--o{ Orders : "HandledBy"
+    Orders ||--o{ OrderItems : "OrderId"
+    MenuItems ||--o{ OrderItems : "ItemId"
+    Orders ||--o{ OrderStatusHistory : "OrderId"
+    Users ||--o{ OrderStatusHistory : "ChangedBy"
+    Orders ||--|| Deliveries : "OrderId"
+    Users ||--o{ Deliveries : "ShipperId"
+    Users ||--o{ Deliveries : "AssignedBy"
+
+    Orders ||--o{ Payments : "OrderId"
+    Payments ||--o{ PaymentCallbackLogs : "PaymentId"
+
+    Users ||--o{ ChatSessions : "UserId"
+    ChatSessions ||--o{ ChatMessages : "SessionId"
+    Users ||--o{ Recommendations : "UserId"
+    MenuItems ||--o{ Recommendations : "ItemId"
+    ChatSessions ||--o{ Recommendations : "SessionId"
+
+    %% ========================================================================
+    %% ĐỊNH NGHĨA THỰC THỂ VÀ CÁC THUỘC TÍNH
+    %% ========================================================================
+
+    Roles {
+        int RoleId PK "IDENTITY(1,1)"
+        nvarchar RoleCode "UQ [ADMIN|BRANCH_MANAGER|STAFF|SHIPPER|CUSTOMER]"
+        nvarchar RoleName "Tên vai trò"
+    }
+
+    Users {
+        int UserId PK "IDENTITY(1,1)"
+        int RoleId FK "Roles.RoleId"
+        nvarchar Email "UQ"
+        nvarchar PasswordHash "Bcrypt cost 10"
+        nvarchar FullName "Họ và tên"
+        nvarchar Phone "Filtered UQ (WHERE Phone IS NOT NULL)"
+        nvarchar AvatarUrl "Đường dẫn ảnh đại diện"
+        bit IsActive "Trạng thái kích hoạt"
+        datetime2 CreatedAt "Thời gian tạo"
+        datetime2 UpdatedAt "Thời gian sửa"
+        datetime2 LastLoginAt "Lần đăng nhập cuối"
+    }
+
+    Branches {
+        int BranchId PK "IDENTITY(1,1)"
+        nvarchar BranchCode "UQ Mã chi nhánh"
+        nvarchar BranchName "Tên chi nhánh"
+        nvarchar Address "Địa chỉ"
+        nvarchar City "TP. Hồ Chí Minh"
+        nvarchar Phone "Số hotline"
+        decimal Latitude "Tọa độ vĩ độ (9,6)"
+        decimal Longitude "Tọa độ kinh độ (9,6)"
+        time OpenTime "Giờ mở cửa"
+        time CloseTime "Giờ đóng cửa"
+        bit IsActive "Trạng thái hoạt động"
+        int ManagerUserId FK "Users.UserId (Quản lý)"
+        datetime2 CreatedAt "Thời gian tạo"
+    }
+
+    Employees {
+        int EmployeeId PK "IDENTITY(1,1)"
+        int UserId FK "Users.UserId UQ"
+        int BranchId FK "Branches.BranchId (NULL cho Admin)"
+        nvarchar Position "Chức vụ"
+        date HireDate "Ngày vào làm"
+        bit IsActive "Trạng thái làm việc"
+    }
+
+    CustomerAddresses {
+        int AddressId PK "IDENTITY(1,1)"
+        int UserId FK "Users.UserId"
+        nvarchar Label "Nhãn (Nhà riêng, Cơ quan)"
+        nvarchar RecipientName "Tên người nhận"
+        nvarchar Phone "Số điện thoại"
+        nvarchar AddressLine "Địa chỉ chi tiết"
+        decimal Latitude "Vĩ độ (9,6)"
+        decimal Longitude "Kinh độ (9,6)"
+        bit IsDefault "Địa chỉ mặc định"
+    }
+
+    CustomerPreferences {
+        int UserId PK_FK "Users.UserId"
+        bit IsVegetarian "Ăn chay"
+        tinyint MaxSpicyLevel "Độ cay tối đa (0-3)"
+        nvarchar Notes "Ghi chú khẩu vị & dị ứng"
+        datetime2 UpdatedAt "Thời gian cập nhật"
+    }
+
+    Categories {
+        int CategoryId PK "IDENTITY(1,1)"
+        nvarchar CategoryName "UQ Tên danh mục"
+        nvarchar Description "Mô tả danh mục"
+        int DisplayOrder "Thứ tự hiển thị"
+        bit IsActive "Trạng thái kinh doanh"
+    }
+
+    MenuItems {
+        int ItemId PK "IDENTITY(1,1)"
+        int CategoryId FK "Categories.CategoryId"
+        nvarchar ItemName "Tên món ăn/uống"
+        nvarchar Description "Mô tả món"
+        nvarchar ImageUrl "Ảnh món"
+        decimal BasePrice "Giá gốc VND (>=0)"
+        int Calories "Hàm lượng Calo"
+        tinyint SpicyLevel "Độ cay (0-3)"
+        bit IsVegetarian "Món chay"
+        int PrepTimeMinutes "Thời gian chế biến (phút)"
+        bit IsActive "Trạng thái kinh doanh"
+        datetime2 CreatedAt "Thời gian tạo"
+        datetime2 UpdatedAt "Thời gian sửa"
+    }
+
+    Tags {
+        int TagId PK "IDENTITY(1,1)"
+        nvarchar TagName "UQ Thẻ món (Ăn sáng, Giải nhiệt...)"
+    }
+
+    MenuItemTags {
+        int ItemId PK_FK "MenuItems.ItemId (CASCADE)"
+        int TagId PK_FK "Tags.TagId (CASCADE)"
+    }
+
+    BranchMenuItems {
+        int BranchId PK_FK "Branches.BranchId"
+        int ItemId PK_FK "MenuItems.ItemId"
+        bit IsAvailable "Đang bán tại chi nhánh"
+        decimal PriceOverride "Giá bán tùy biến chi nhánh"
+    }
+
+    Ingredients {
+        int IngredientId PK "IDENTITY(1,1)"
+        nvarchar IngredientName "UQ Tên nguyên liệu"
+        nvarchar Unit "Đơn vị tính (kg, lít, gói...)"
+        bit IsActive "Trạng thái sử dụng"
+    }
+
+    MenuItemIngredients {
+        int ItemId PK_FK "MenuItems.ItemId"
+        int IngredientId PK_FK "Ingredients.IngredientId"
+        decimal QuantityPerServing "Định lượng (>0)"
+    }
+
+    BranchInventory {
+        int BranchId PK_FK "Branches.BranchId"
+        int IngredientId PK_FK "Ingredients.IngredientId"
+        decimal QuantityOnHand "Tồn kho thực tế (>=0)"
+        decimal MinThreshold "Ngưỡng cảnh báo tồn kho"
+        datetime2 UpdatedAt "Thời gian cập nhật"
+    }
+
+    InventoryTransactions {
+        int TransactionId PK "IDENTITY(1,1)"
+        int BranchId FK "Branches.BranchId"
+        int IngredientId FK "Ingredients.IngredientId"
+        nvarchar TransactionType "CK [IN|OUT|ADJUST|ORDER_USE]"
+        decimal Quantity "Số lượng biến động (<>0)"
+        nvarchar Note "Lý do / diễn giải"
+        int OrderId FK "Orders.OrderId NULL"
+        int CreatedBy FK "Users.UserId"
+        datetime2 CreatedAt "Thời gian ghi nhận"
+    }
+
+    Carts {
+        int CartId PK "IDENTITY(1,1)"
+        int UserId FK "Users.UserId UQ"
+        int BranchId FK "Branches.BranchId NULL"
+        datetime2 UpdatedAt "Thời gian cập nhật"
+    }
+
+    CartItems {
+        int CartItemId PK "IDENTITY(1,1)"
+        int CartId FK "Carts.CartId (CASCADE)"
+        int ItemId FK "MenuItems.ItemId"
+        int Quantity "Số lượng (>0)"
+        nvarchar Note "Ghi chú món"
+    }
+
+    Orders {
+        int OrderId PK "IDENTITY(1,1)"
+        nvarchar OrderCode "UQ Mã đơn (FB20261124-0001)"
+        int CustomerId FK "Users.UserId"
+        int BranchId FK "Branches.BranchId"
+        nvarchar OrderType "CK [DELIVERY|PICKUP]"
+        nvarchar Status "CK [AWAITING_PAYMENT..COMPLETED|CANCELLED]"
+        nvarchar PaymentMethod "CK [COD|VNPAY|MOMO]"
+        nvarchar PaymentStatus "CK [UNPAID|PENDING|PAID|FAILED|REFUNDED]"
+        decimal Subtotal "Tiền món (>=0)"
+        decimal DeliveryFee "Phí giao hàng (>=0)"
+        decimal DiscountAmount "Tiền giảm giá (>=0)"
+        decimal TotalAmount "PERSISTED = Subtotal + Fee - Disc"
+        nvarchar RecipientName "Tên người nhận"
+        nvarchar RecipientPhone "Số điện thoại nhận"
+        nvarchar DeliveryAddress "Địa chỉ (NOT NULL nếu DELIVERY)"
+        decimal DeliveryLatitude "Vĩ độ giao hàng"
+        decimal DeliveryLongitude "Kinh độ giao hàng"
+        nvarchar Note "Ghi chú đơn hàng"
+        nvarchar CancelReason "Lý do hủy đơn"
+        int HandledBy FK "Users.UserId (Thu ngân/Staff)"
+        datetime2 CreatedAt "Thời gian tạo"
+        datetime2 UpdatedAt "Thời gian sửa"
+        datetime2 PaidAt "Thời gian thanh toán"
+        datetime2 CompletedAt "Thời gian hoàn tất"
+    }
+
+    OrderItems {
+        int OrderItemId PK "IDENTITY(1,1)"
+        int OrderId FK "Orders.OrderId"
+        int ItemId FK "MenuItems.ItemId"
+        nvarchar ItemName "Snapshot tên món"
+        decimal UnitPrice "Đơn giá snapshot"
+        int Quantity "Số lượng (>0)"
+        decimal LineTotal "PERSISTED = UnitPrice * Quantity"
+        nvarchar Note "Ghi chú món"
+    }
+
+    OrderStatusHistory {
+        int HistoryId PK "IDENTITY(1,1)"
+        int OrderId FK "Orders.OrderId"
+        nvarchar Status "Trạng thái chuyển dịch"
+        int ChangedBy FK "Users.UserId NULL"
+        nvarchar Note "Diễn giải cập nhật"
+        datetime2 ChangedAt "Thời gian chuyển trạng thái"
+    }
+
+    Deliveries {
+        int DeliveryId PK "IDENTITY(1,1)"
+        int OrderId FK "Orders.OrderId UQ"
+        int ShipperId FK "Users.UserId"
+        int AssignedBy FK "Users.UserId"
+        nvarchar DeliveryStatus "CK [ASSIGNED..DELIVERED|FAILED]"
+        datetime2 AssignedAt "Thời gian bàn giao"
+        datetime2 PickedUpAt "Thời gian lấy hàng"
+        datetime2 DeliveredAt "Thời gian giao xong"
+        decimal CurrentLatitude "Tọa độ GPS hiện tại"
+        decimal CurrentLongitude "Tọa độ GPS hiện tại"
+        datetime2 LocationUpdatedAt "Lần cập nhật vị trí"
+        nvarchar FailureReason "Lý do giao thất bại"
+    }
+
+    Payments {
+        int PaymentId PK "IDENTITY(1,1)"
+        int OrderId FK "Orders.OrderId"
+        nvarchar Provider "CK [COD|VNPAY|MOMO]"
+        decimal Amount "Số tiền VND (>0)"
+        nvarchar Status "CK [INITIATED..SUCCESS|FAILED|EXPIRED]"
+        nvarchar TxnRef "UQ Mã tham chiếu gửi cổng"
+        nvarchar RequestId "Mã yêu cầu MoMo"
+        nvarchar ProviderTransactionNo "Filtered UQ Mã giao dịch cổng"
+        nvarchar ResponseCode "Mã kết quả (vnp_ResponseCode/resultCode)"
+        nvarchar ResponseMessage "Thông điệp từ cổng"
+        nvarchar BankCode "Mã ngân hàng (NCB, MOMO...)"
+        nvarchar PaymentChannel "DIRECT / GATEWAY"
+        nvarchar PaymentUrl "Link redirect cổng thanh toán"
+        datetime2 ExpiresAt "Thời điểm hết hạn link"
+        datetime2 PaidAt "Thời điểm cổng xác nhận thu tiền"
+        datetime2 CreatedAt "Thời gian tạo"
+        datetime2 UpdatedAt "Thời gian cập nhật"
+    }
+
+    PaymentCallbackLogs {
+        int LogId PK "IDENTITY(1,1)"
+        int PaymentId FK "Payments.PaymentId NULL"
+        nvarchar Provider "CK [VNPAY|MOMO]"
+        nvarchar CallbackType "CK [RETURN|IPN]"
+        nvarchar RawPayload "Toàn bộ chuỗi JSON / QueryParam gốc"
+        bit SignatureValid "Kiểm tra chữ ký (1=Hợp lệ, 0=Giả mạo)"
+        datetime2 ReceivedAt "Thời điểm nhận gói tin"
+        datetime2 ProcessedAt "Thời điểm xử lý xong"
+        nvarchar ProcessResult "Kết quả đối soát"
+    }
+
+    ChatSessions {
+        int SessionId PK "IDENTITY(1,1)"
+        int UserId FK "Users.UserId"
+        datetime2 StartedAt "Thời gian bắt đầu"
+        datetime2 EndedAt "Thời gian kết thúc"
+    }
+
+    ChatMessages {
+        int MessageId PK "IDENTITY(1,1)"
+        int SessionId FK "ChatSessions.SessionId"
+        nvarchar SenderType "CK [USER|ASSISTANT]"
+        nvarchar Content "Nội dung tin nhắn tư vấn món"
+        datetime2 CreatedAt "Thời gian gửi"
+    }
+
+    Recommendations {
+        int RecommendationId PK "IDENTITY(1,1)"
+        int UserId FK "Users.UserId"
+        int ItemId FK "MenuItems.ItemId"
+        int SessionId FK "ChatSessions.SessionId NULL"
+        nvarchar Source "CK [HISTORY|CHAT|POPULAR]"
+        decimal Score "Điểm phù hợp (0.0000 - 1.0000)"
+        nvarchar Reason "Lý do gợi ý món"
+        bit WasClicked "Khách bấm xem"
+        bit WasOrdered "Khách chốt đơn đặt món"
+        datetime2 CreatedAt "Thời gian tạo gợi ý"
+    }

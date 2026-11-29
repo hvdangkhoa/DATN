@@ -1,0 +1,140 @@
+### ====================================================================
+### F&B CHAIN BACKEND API - REST CLIENT REQUESTS
+### Có thể chạy trực tiếp bằng REST Client extension trong VS Code
+### ====================================================================
+
+@baseUrl = http://localhost:3000/api
+
+### 1. HEALTH CHECK
+GET {{baseUrl}}/health
+
+### --------------------------------------------------------------------
+### AUTHENTICATION
+### --------------------------------------------------------------------
+
+### 2. Đăng nhập Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@fnb.local",
+  "password": "Fnb@2026"
+}
+
+### 3. Đăng nhập Quản lý Chi nhánh 1
+# @name loginManager
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "manager.cn1@fnb.local",
+  "password": "Fnb@2026"
+}
+
+### 4. Đăng nhập Khách hàng
+# @name loginCustomer
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer1@fnb.local",
+  "password": "Fnb@2026"
+}
+
+### 5. Đăng ký tài khoản Khách hàng mới
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "khachmoi@gmail.com",
+  "password": "Fnb@2026",
+  "fullName": "Nguyễn Văn Mới",
+  "phone": "0988776655"
+}
+
+### Lưu token từ response đăng nhập khách hàng
+@customerToken = {{loginCustomer.response.body.data.token}}
+@adminToken = {{loginAdmin.response.body.data.token}}
+
+### 6. Lấy thông tin tài khoản hiện hành
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{customerToken}}
+
+### --------------------------------------------------------------------
+### CHI NHÁNH & THỰC ĐƠN
+### --------------------------------------------------------------------
+
+### 7. Lấy danh sách 3 chi nhánh
+GET {{baseUrl}}/branches
+
+### 8. Lấy 6 danh mục món ăn
+GET {{baseUrl}}/menu/categories
+
+### 9. Lấy thực đơn chi nhánh 1 (có lọc món chay)
+GET {{baseUrl}}/menu/items?branchId=1&isVegetarian=true
+
+### 10. Tìm kiếm món ăn
+GET {{baseUrl}}/menu/items?branchId=1&search=bò
+
+### 11. Top món ăn bán chạy nhất hệ thống
+GET {{baseUrl}}/menu/popular?limit=5
+
+### --------------------------------------------------------------------
+### GIỎ HÀNG (Yêu cầu đăng nhập)
+### --------------------------------------------------------------------
+
+### 12. Xem giỏ hàng của khách
+GET {{baseUrl}}/cart
+Authorization: Bearer {{customerToken}}
+
+### 13. Thêm món vào giỏ (Món Cơm Tấm Sườn - ID 1, số lượng 2)
+POST {{baseUrl}}/cart/items
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "branchId": 1,
+  "itemId": 1,
+  "quantity": 2,
+  "note": "Xin thêm nước mắm chua ngọt"
+}
+
+### --------------------------------------------------------------------
+### ĐẶT HÀNG & THEO DÕI ĐƠN HÀNG
+### --------------------------------------------------------------------
+
+### 14. Đặt hàng mới (COD)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "branchId": 1,
+  "orderType": "DELIVERY",
+  "paymentMethod": "COD",
+  "recipientName": "Nguyễn Thị Thuần Chay",
+  "recipientPhone": "0905000001",
+  "deliveryAddress": "18/4 Nguyễn Thị Minh Khai, Đa Kao, Quận 1",
+  "note": "Giao hàng trước 12h trưa"
+}
+
+### 15. Lấy lịch sử đơn hàng của khách
+GET {{baseUrl}}/orders
+Authorization: Bearer {{customerToken}}
+
+### 16. Xem chi tiết đơn hàng ID 1
+GET {{baseUrl}}/orders/1
+Authorization: Bearer {{customerToken}}
+
+### --------------------------------------------------------------------
+### THỐNG KÊ QUẢN TRỊ (Yêu cầu quyền ADMIN hoặc BRANCH_MANAGER)
+### --------------------------------------------------------------------
+
+### 17. Tổng quan Dashboard chi nhánh 1
+GET {{baseUrl}}/stats/overview?branchId=1
+Authorization: Bearer {{adminToken}}
+
+### 18. Biểu đồ doanh thu 7 ngày gần nhất
+GET {{baseUrl}}/stats/revenue-chart?branchId=1&days=7
+Authorization: Bearer {{adminToken}}
