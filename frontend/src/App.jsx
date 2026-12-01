@@ -12,6 +12,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 // Pages
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import OAuthCallback from './pages/auth/OAuthCallback';
 import Home from './pages/customer/Home';
 import Menu from './pages/customer/Menu';
 import Cart from './pages/customer/Cart';
@@ -33,6 +34,7 @@ function App() {
             {/* Public Auth Routes */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/auth/:provider/callback" element={<OAuthCallback />} />
 
             {/* Customer Portal (Mobile-First) */}
             <Route element={<CustomerLayout />}>

@@ -118,8 +118,18 @@ const Navbar = () => {
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-gray-100 transition"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                  {user.FullName ? user.FullName.charAt(0).toUpperCase() : 'U'}
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center font-bold text-sm shadow-sm overflow-hidden shrink-0 border border-orange-200">
+                  {user.AvatarUrl ? (
+                    <img 
+                      src={user.AvatarUrl} 
+                      alt={user.FullName || 'Avatar'} 
+                      className="w-full h-full object-cover" 
+                      referrerPolicy="no-referrer"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  ) : (
+                    user.FullName ? user.FullName.charAt(0).toUpperCase() : 'U'
+                  )}
                 </div>
                 <div className="hidden sm:flex flex-col text-left">
                   <span className="text-xs font-bold text-gray-800 line-clamp-1">{user.FullName}</span>

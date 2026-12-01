@@ -39,6 +39,23 @@ async function register(req, res, next) {
     }
 }
 
+async function socialLogin(req, res, next) {
+    try {
+        const result = await authService.socialLogin(req.body);
+        res.status(200).json({
+            success: true,
+            data: result,
+            message: `Đăng nhập bằng tài khoản ${result.provider} thành công.`,
+        });
+    } catch (err) {
+        res.status(400).json({
+            success: false,
+            data: null,
+            message: err.message,
+        });
+    }
+}
+
 async function getMe(req, res, next) {
     try {
         res.status(200).json({
@@ -54,5 +71,6 @@ async function getMe(req, res, next) {
 module.exports = {
     login,
     register,
+    socialLogin,
     getMe,
 };
